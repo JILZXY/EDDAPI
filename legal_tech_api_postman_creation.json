@@ -1,0 +1,574 @@
+{
+	"info": {
+		"_postman_id": "f5e6a7b8-c9d0-1e2f-3a4b-5c6d7e8f9a0b",
+		"name": "LegalTech API - Test Suite",
+		"description": "Colección de pruebas automatizadas para la API LegalTech. Ejecutar en orden para asegurar la dependencia de datos (Especialidad -> Usuario -> Abogado -> Consulta).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "01. Especialidades",
+			"item": [
+				{
+					"name": "Crear Especialidad (Setup)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"var jsonData = pm.response.json();",
+									"pm.test(\"Tiene ID\", function () {",
+									"    pm.expect(jsonData.id).to.be.a('number');",
+									"});",
+									"",
+									"// Guardar el ID para usarlo en otras peticiones",
+									"pm.collectionVariables.set(\"especialidad_id\", jsonData.id);",
+									"console.log(\"Especialidad creada con ID: \" + jsonData.id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"id\": 0,\n    \"nombreMateria\": \"Derecho Digital {{TIMESTAMPS}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/especialidades",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"especialidades"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Todas las Especialidades",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"var jsonData = pm.response.json();",
+									"pm.test(\"Es un array\", function () {",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/especialidades",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"especialidades"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Especialidad por ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"var jsonData = pm.response.json();",
+									"pm.test(\"ID Coincide\", function () {",
+									"    pm.expect(jsonData.id).to.eql(pm.collectionVariables.get(\"especialidad_id\"));",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/especialidades/{{especialidad_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"especialidades",
+								"{{especialidad_id}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "02. Usuarios",
+			"item": [
+				{
+					"name": "Crear Usuario (Setup)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Generar un email único para evitar errores de duplicados",
+									"var randomInt = Math.floor(Math.random() * 10000);",
+									"pm.environment.set(\"unique_email\", \"usuario\" + randomInt + \"@test.com\");"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"var jsonData = pm.response.json();",
+									"pm.test(\"Tiene ID UUID\", function () {",
+									"    pm.expect(jsonData.id).to.be.a('string');",
+									"});",
+									"",
+									"// Guardar Variables",
+									"pm.collectionVariables.set(\"usuario_id\", jsonData.id);",
+									"pm.collectionVariables.set(\"usuario_email\", jsonData.email);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Usuario Test Postman\",\n    \"email\": \"{{unique_email}}\",\n    \"contrasena\": \"securePass123\",\n    \"rolId\": 1,\n    \"localidadId\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/usuarios",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"usuarios"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Todos los Usuarios",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/usuarios",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"usuarios"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Usuario por ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var jsonData = pm.response.json();",
+									"pm.test(\"ID Coincide\", function () {",
+									"    pm.expect(jsonData.id).to.eql(pm.collectionVariables.get(\"usuario_id\"));",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/usuarios/{{usuario_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"usuarios",
+								"{{usuario_id}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "03. Abogados",
+			"item": [
+				{
+					"name": "Crear Abogado (Requires Usuario & Especialidad)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Generar cédula única",
+									"var randomCedula = Math.floor(Math.random() * 100000000).toString();",
+									"pm.environment.set(\"unique_cedula\", randomCedula);"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set(\"abogado_id\", jsonData.idAbogado);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"idAbogado\": 0,\n    \"idUsuario\": \"{{usuario_id}}\",\n    \"cedulaProfesional\": \"{{unique_cedula}}\",\n    \"biografia\": \"Abogado Test Automatizado\",\n    \"especialidades\": [{{especialidad_id}}]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/abogados",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"abogados"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Todos los Abogados",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/abogados",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"abogados"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Abogado por ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var jsonData = pm.response.json();",
+									"pm.test(\"Abogado ID Correcto\", function () {",
+									"    pm.expect(jsonData.idAbogado).to.eql(pm.collectionVariables.get(\"abogado_id\"));",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/abogados/{{abogado_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"abogados",
+								"{{abogado_id}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "04. Consultas",
+			"item": [
+				{
+					"name": "Crear Consulta (Requires Usuario & Especialidad)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set(\"consulta_id\", jsonData.idConsulta);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"idConsulta\": 0,\n    \"idUsuario\": \"{{usuario_id}}\",\n    \"titulo\": \"Consulta Test\",\n    \"pregunta\": \"Esta es una consulta automatizada en {{TIMESTAMPS}}\",\n    \"esPrivada\": false,\n    \"especialidadesIds\": [{{especialidad_id}}]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/consultas?prioridad=1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"consultas"
+							],
+							"query": [
+								{
+									"key": "prioridad",
+									"value": "1"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Todas las Consultas",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/consultas",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"consultas"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cerrar Consulta",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/consultas/{{consulta_id}}/cerrar",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"consultas",
+								"{{consulta_id}}",
+								"cerrar"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Verificar Consulta Cerrada (Get ID)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var jsonData = pm.response.json();",
+									"pm.test(\"Estado es CERRADA\", function () {",
+									"    pm.expect(jsonData.estado).to.eql(\"CERRADA\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/consultas/{{consulta_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"consultas",
+								"{{consulta_id}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "usuario_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "especialidad_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "abogado_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "consulta_id",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"var moment = require('moment');",
+					"pm.collectionVariables.set(\"TIMESTAMPS\", moment().format(\"YYYY-MM-DD HH:mm:ss\"));"
+				]
+			}
+		}
+	]
+}
